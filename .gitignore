@@ -1,0 +1,9 @@
+/work/
+/runs/
+/croc/
+/ibex/
+*.vcd
+*.vvp
+*.wlf
+transcript
+modelsim.ini

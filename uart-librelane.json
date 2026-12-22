@@ -1,0 +1,9 @@
+{
+  "DESIGN_NAME": "uart_tx",
+  "VERILOG_FILES": ["dir::uart_tx.v"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 40,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 120, 120],
+  "CORE_AREA": [12, 12, 108, 108]
+}

@@ -1,0 +1,48 @@
+name: SKY130 physical design
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sky130.yml'
+      - 'uart_tx.v'
+      - 'uart-librelane*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: uart-40ns
+            config: uart-librelane.json
+          - tag: uart-20ns
+            config: uart-librelane-20ns.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned LibreLane CLI
+        run: python -m pip install 'librelane==3.0.19'
+      - name: Run RTL-to-GDSII
+        env:
+          RUN_TAG: ${{ matrix.tag }}
+          DESIGN_CONFIG: ${{ matrix.config }}
+        run: >-
+          python -m librelane --dockerized --pdk sky130A
+          --run-tag "$RUN_TAG" "$DESIGN_CONFIG"
+      - name: Upload layout and report files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tag }}-reports
+          path: |
+            runs/${{ matrix.tag }}/final/**
+            runs/${{ matrix.tag }}/*.log
+          if-no-files-found: warn
