@@ -34,9 +34,11 @@ jobs:
         env:
           RUN_TAG: ${{ matrix.tag }}
           DESIGN_CONFIG: ${{ matrix.config }}
+        # LibreLane's Docker launcher requests a TTY even for a batch run.
         run: >-
-          python -m librelane --dockerized --pdk sky130A
-          --run-tag "$RUN_TAG" "$DESIGN_CONFIG"
+          script --return --quiet --command
+          'python -m librelane --dockerized --pdk sky130A --run-tag "$RUN_TAG" "$DESIGN_CONFIG"'
+          /dev/null
       - name: Upload layout and report files
         if: always()
         uses: actions/upload-artifact@v4
