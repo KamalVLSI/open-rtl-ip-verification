@@ -60,7 +60,7 @@ The two runs use the same RTL, 120 µm square die, and SKY130A PDK. The target c
 | 40 ns | +18.20 ns | +0.112 ns | 1,541.48 µm² | 0 | 0 |
 | 20 ns | +6.20 ns | +0.112 ns | 1,541.48 µm² | 0 | 0 |
 
-Both layouts reported 3,021 µm of routed wire and zero KLayout and Magic DRC errors. The worst setup corner was `max_ss_100C_1v60` for both runs. Within the reported corners, the tighter clock target reduced setup margin while the reported area and wire length stayed the same. The run archives contain `final/metrics.json` and `final/gds/uart_tx.gds`. [Successful GitHub Actions run and report archives](https://github.com/KamalVLSI/vlsi-reproduction-lab/actions/runs/51084739714)
+Both layouts reported 3,021 µm of routed wire and zero KLayout and Magic DRC errors. The worst setup corner was `max_ss_100C_1v60` for both runs. Within the reported corners, the tighter clock target reduced setup margin while the reported area and wire length stayed the same. The run archives contain `final/metrics.json` and `final/gds/uart_tx.gds`. [Successful GitHub Actions run and report archives](https://github.com/KamalVLSI/open-rtl-ip-verification/actions/runs/51084739714)
 
 ```sh
 python -m pip install 'librelane==3.0.19'
