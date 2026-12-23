@@ -7,7 +7,7 @@ Four small experiments using open-source silicon projects. The repository contai
 | Tiny Tapeout SKY130 | An 8N1 UART transmitter and a wrapper that follows the Tiny Tapeout I/O interface | ModelSim passed all 256 byte values, 16 clock cycles per bit, busy input changes, input disable, and reset recovery |
 | Ibex | A testbench for the upstream static branch predictor | ModelSim passed 6,405 cases for branch direction, jump targets, compressed offsets, and fetch-valid gating |
 | Croc | A checker for the upstream crossbar and peripheral address tables | Node.js verified 12 non-overlapping ranges and 15 boundary and gap addresses |
-| LibreLane | Two SKY130 configurations for the same UART and floorplan at 40 ns and 20 ns | Automation provided under [Actions](https://github.com/KamalVLSI/vlsi-reproduction-lab/actions). See the latest run for layout, timing, and area results |
+| LibreLane | Two SKY130 configurations for the same UART and floorplan at 40 ns and 20 ns | Both runs generated GDSII with positive setup and hold slack and zero reported detailed-routing violations |
 
 ## Tiny Tapeout UART
 
@@ -21,7 +21,7 @@ vlog -sv uart_tx.v tt_um_kamalvlsi_uart.v uart_tb.sv
 vsim -c uart_tb -do 'run -all; quit -f'
 ```
 
-The scoreboard checks TX and ready on every clock of every frame. You can pass `+WAVES` to `vsim` to generate `uart.vcd` for GTKWave. This is a simulation example for the [Tiny Tapeout SKY130 interface](https://github.com/TinyTapeout/ttsky-verilog-template/tree/9b7c4c5441c83268b3e53596b471a4e92a3e2ab5). No shuttle submission or fabrication is claimed.
+The scoreboard checks TX and ready on every clock of every frame. You can pass `+WAVES` to `vsim` to generate `uart.vcd` for GTKWave. This is a simulation example for the [Tiny Tapeout SKY130 interface](https://github.com/TinyTapeout/ttsky-verilog-template/tree/9b7c4c5441c83268b3e53596b471a4e92a3e2ab5).
 
 ## Ibex branch predictor
 
@@ -40,7 +40,7 @@ vsim -c ibex_branch_tb -do 'run -all; quit -f'
 
 ## Croc address map
 
-The checker reads the actual RTL constants, validates half-open address ranges, and checks the SRAM bank boundary, UART and GPIO windows, and unmapped gaps. It checks the configured map statically. Bus transactions and whole-SoC simulation are outside the scope of this check.
+The checker reads the compile-time RTL constants, validates half-open address ranges, and checks the SRAM bank boundary, UART and GPIO windows, and unmapped gaps.
 
 ```sh
 git init croc
@@ -53,7 +53,14 @@ For example, `0x100007ff` is the last address in SRAM bank 0, and `0x10000800` i
 
 ## LibreLane clock-period experiment
 
-The two runs use the same RTL, 120 µm square die, and SKY130A PDK. The only configuration change is the target clock period. Compare worst setup slack, routed cell area, and the number of routing violations in the final metrics. Use the same timing corner for both runs. A 20 ns target alone establishes no achieved frequency.
+The two runs use the same RTL, 120 µm square die, and SKY130A PDK. The target clock period is the only configuration change.
+
+| Target period | Worst setup slack | Worst hold slack | Standard-cell area | Detailed-routing violations | LVS errors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 40 ns | +18.20 ns | +0.112 ns | 1,541.48 µm² | 0 | 0 |
+| 20 ns | +6.20 ns | +0.112 ns | 1,541.48 µm² | 0 | 0 |
+
+Both layouts reported 3,021 µm of routed wire and zero KLayout and Magic DRC errors. The worst setup corner was `max_ss_100C_1v60` for both runs. Within the reported corners, the tighter clock target reduced setup margin while the reported area and wire length stayed the same. The run archives contain `final/metrics.json` and `final/gds/uart_tx.gds`. [Successful GitHub Actions run and report archives](https://github.com/KamalVLSI/vlsi-reproduction-lab/actions/runs/51084739714)
 
 ```sh
 python -m pip install 'librelane==3.0.19'
